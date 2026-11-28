@@ -1,0 +1,45 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CEDEV_VERSION: v15.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the CE C toolchain
+        run: |
+          curl -fsSL "https://github.com/CE-Programming/toolchain/releases/download/$CEDEV_VERSION/CEdev-Linux.tar.gz" | tar -xz -C "$HOME"
+          echo "$HOME/CEdev/bin" >> "$GITHUB_PATH"
+
+      - name: Check generated graphics are up to date
+        run: |
+          python3 tools/mkgfx.py
+          git diff --exit-code -- src/gfx.c src/gfx.h
+
+      - name: Build
+        run: make
+
+      - name: Check for the IX miscompile
+        run: tools/ixcheck.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAILDASH
+          path: bin/RAILDASH.8xp
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" bin/RAILDASH.8xp --clobber

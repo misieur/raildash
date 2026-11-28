@@ -1,0 +1,18 @@
+# build output
+/bin/
+/obj/
+# Python
+__pycache__/
+*.pyc
+# emulator test output and inputs (never commit ROMs or the CE libraries)
+*.rom
+*.8xg
+*.8xv
+failure_hash*_dump.bin
+/out/
+/bench/
+/scene/
+# editors
+*.swp
+.vscode/
+.idea/
